@@ -10,5 +10,7 @@
   "perks": [
     "lucky"
   ],
-  "activePerks": []
+  "activePerks": [
+    "lucky"
+  ]
 }

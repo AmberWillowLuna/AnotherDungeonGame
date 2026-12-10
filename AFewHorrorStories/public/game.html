@@ -1,20 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="box">
-    <h2>Game (placeholder)</h2>
-    <div id="info">loading...</div>
-    <!-- your grid + everything else goes here -->
-    <button id="leaveBtn" class="secondary">Leave game</button>
-  </div>
+    <div class="box top">
+        <strong id="lobbyInfo">loading...</strong>
+        <button id="leaveBtn" class="secondary">Leave game</button>
+    </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="game.js"></script>
+    <div class="game">
+        <div class="box">
+            <pre id="map" class="map"></pre>
+            <div class="muted">@ = you, &amp; = other players, ? = unexplored</div>
+        </div>
+
+        <div class="box">
+            <h3 id="meName"></h3>
+            <div id="meStats"></div>
+            <div id="meWeapon"></div>
+            <div id="meTrinkets"></div>
+            <hr>
+            <div id="enemyBox" hidden>
+                <h3 id="enemyName"></h3>
+                <div id="enemyStats"></div>
+                <button id="swingBtn">Swing</button>
+            </div>
+            <div id="moveBox">
+                <button data-dir="up">&uarr;</button><br>
+                <button data-dir="left">&larr;</button>
+                <button data-dir="down">&darr;</button>
+                <button data-dir="right">&rarr;</button>
+            </div>
+            <div id="message" class="note"></div>
+            <div id="error" class="message"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="game.js"></script>
 </body>
 </html>

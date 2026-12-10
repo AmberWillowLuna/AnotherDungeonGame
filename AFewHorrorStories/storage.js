@@ -1,6 +1,6 @@
 // All the JSON-file stuff lives here.
 //   data/passwords.json         { "ann": { salt, hash } }     <- ONLY hashed passwords
-//   data/profiles/ann.json      { name, money, level, items, perks, activePerks }
+//   data/profiles/ann.json      { name }
 const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
@@ -36,7 +36,7 @@ async function writeJson(file, data) {
   await fs.rename(tmp, file);
 }
 
-// Only ONE read-modify-write at a time, otherwise two players buying at the same
+// Only ONE read-modify-write at a time, otherwise two players changing their profile at the same
 // moment could overwrite each other's changes.
 let queue = Promise.resolve();
 function locked(job) {
@@ -48,11 +48,6 @@ function locked(job) {
 // ---------------------------------------------------------------- accounts
 const newProfile = (name) => ({
   name,          // the spelling the player typed
-  money: 200,
-  level: 1,
-  items: {},     // { potion: 2 }   id -> quantity
-  perks: [],     // owned perks
-  activePerks: [],
 });
 
 // true = created, false = name already taken
@@ -85,7 +80,7 @@ async function checkPassword(username, password) {
 const loadProfile = (key) => readJson(profilePath(key), null);
 
 // Change a profile safely:
-//   await updateProfile(key, (p) => { p.money -= 10; });
+//   await updateProfile(key, (p) => { p.name = "New name"; });
 // If your function returns a STRING it is an error message: nothing is saved.
 // Returns { profile } or { error }.
 function updateProfile(key, change) {
