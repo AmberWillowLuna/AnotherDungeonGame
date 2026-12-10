@@ -18,12 +18,22 @@ const weapons = {
 };
 
 const enemies = {
-    goblin: { name: 'Goblin', icon: 'g', kind: 'humanoid', power: 5, hp: 2, damage: 1 },
+    //cat 0
+    blinded_lunatic: { name: 'Blinded Lunatic', icon: 'g', kind: 'humanoid', power: 1, hp: 3, damage: 1, scare: 8, scareBonus: 3, weakBonus: 0, cat: 0 },
+    big_spider: { name: 'Big Spider', icon: 'g', kind: 'humanoid', power: 3, hp: 2, damage: 1, scare: 5, scareBonus: 2, weakBonus: 2, cat: 0 },
+    snail: { name: 'Snail', icon: 'b', kind: 'shelly', power: 2, hp: 3, damage: 1, scare: 2, scareBonus: 1, weakBonus: 2, cat: 0 },
+    bug: { name: 'Bug', icon: 's', kind: 'slimey', power: 2, hp: 4, damage: 1, scare: 3, scareBonus: 1, weakBonus: 2, cat: 0 },
+    odd_spider: { name: 'Odd Spider', icon: 'u', kind: 'undead', power: 3, hp: 4, damage: 1, scare: 5, scareBonus: 2, weakBonus: 4, cat: 0 },
+
+    //cat 1
+
+
     beetle: { name: 'Beetle', icon: 'b', kind: 'shelly', power: 6, hp: 2, damage: 1 },
+
     slime: { name: 'Slime', icon: 's', kind: 'slimey', power: 5, hp: 3, damage: 1 },
     ghoul: { name: 'Ghoul', icon: 'u', kind: 'undead', power: 7, hp: 3, damage: 2 },
     // bosses: boss: true  (not picked for normal 'e' rooms)
-    warden: { name: 'The Warden', icon: 'W', kind: 'humanoid', power: 12, hp: 6, damage: 3, boss: true },
+    warden: { name: 'The Warden', icon: 'W', kind: 'humanoid', power: 12, hp: 6, damage: 3},
 };
 
 // bonus = added to the player's stats while worn
