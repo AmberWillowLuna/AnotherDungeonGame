@@ -34,8 +34,10 @@
     <Content Include="game\Enemy.js" />
     <Content Include="game\Game.js" />
     <Content Include="game\GameMap.js" />
+    <Content Include="game\Labels.js" />
     <Content Include="game\Player.js" />
     <Content Include="game\Rooms.js" />
+    <Content Include="game\rules.js" />
     <Content Include="game\Trinket.js" />
     <Content Include="game\Weapon.js" />
     <Content Include="lobbies.js" />

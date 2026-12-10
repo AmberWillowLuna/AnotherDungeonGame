@@ -5,7 +5,14 @@ const $ = (id) => document.getElementById(id);
 const ask = (event, data = {}) => new Promise((resolve) => socket.emit(event, data, resolve));
 
 // ------------------------------------------------------------ drawing
-// `s` is what Game.viewFor() on the server returns: { me, grid, others, enemy, message }
+function el(tag, text, className) {
+    const e = document.createElement(tag);
+    if (text !== undefined) e.textContent = text;   // textContent: safe, never runs HTML
+    if (className) e.className = className;
+    return e;
+}
+
+// `s` is what Game.viewFor() on the server returns: { me, grid, others, enemy, tile, enraged, message }
 function render(s) {
     // map: the server sends rows of characters; we only add the players on top
     const rows = s.grid.map((row) => row.split(''));
@@ -14,22 +21,49 @@ function render(s) {
     $('map').textContent = rows.map((r) => r.join(' ')).join('\n');
 
     // me
-    $('meName').textContent = s.me.name;
-    $('meStats').textContent = `HP ${s.me.hp}/${s.me.maxHp} - gold ${s.me.gold}`;
-    $('meWeapon').textContent = s.me.weapon
-        ? `Weapon: ${s.me.weapon.name} (${s.me.weapon.type}, durability ${s.me.weapon.durability})`
-        : 'No weapon';
-    $('meTrinkets').textContent = 'Trinkets: ' + s.me.trinkets.map((t) => t || '-').join(' | ');
+    const me = s.me;
+    $('meName').textContent = me.name + (s.enraged ? '  (the dungeon is enraged!)' : '');
+    $('meStats').textContent = `HP ${me.hp}/${me.maxHp} - gold ${me.gold} - bravery ${me.bravery}`;
+    $('meWeapon').textContent = me.weapon
+        ? `Weapon: ${me.weapon.name} (${me.weapon.type}) - power ${me.weapon.power}` +
+        (me.weapon.totalPower !== me.weapon.power ? ` (${me.weapon.totalPower} with bonuses)` : '') +
+        ` - durability ${me.weapon.durability}`
+        : 'Weapon: none (bare hands)';
+    $('meBonuses').textContent = me.bonuses.length ? 'Bonuses: ' + me.bonuses.join(', ') : '';
+    $('meWorn').textContent = ['head', 'neck', 'finger'].map((slot) => `${slot}: ${me.worn[slot] || '-'}`).join(' | ');
+    $('meElementals').textContent = me.elementals.length ? 'Elementals: ' + me.elementals.join(', ') : '';
+
+    // inventory: every item gets a Wear button; worn things get a Take off button
+    const inv = $('meInventory');
+    inv.replaceChildren(el('div', me.inventory.length ? 'Inventory:' : 'Inventory: empty'));
+    me.inventory.forEach((name, index) => {
+        const row = el('div', name + ' ');
+        const b = el('button', 'Wear', 'secondary');
+        b.addEventListener('click', () => send('wear', { index }));
+        row.append(b);
+        inv.append(row);
+    });
+    for (const slot of ['head', 'neck', 'finger']) {
+        if (!me.worn[slot]) continue;
+        const row = el('div', `${me.worn[slot]} `);
+        const b = el('button', 'Take off', 'secondary');
+        b.addEventListener('click', () => send('unwear', { slot }));
+        row.append(b);
+        inv.append(row);
+    }
 
     // fight or walk
     const fighting = !!s.enemy;
-    $('enemyBox').hidden = !fighting;
-    $('moveBox').hidden = fighting || s.me.hp <= 0;
+    const dead = me.hp <= 0;
+    $('enemyBox').hidden = !fighting || dead;
+    $('moveBox').hidden = fighting || dead;
+    $('tileInfo').textContent = 'You are in: ' + s.tile.name;
+    $('interactBtn').hidden = !s.tile.canInteract;
     if (fighting) {
         $('enemyName').textContent = `${s.enemy.icon} ${s.enemy.name}${s.enemy.boss ? ' (BOSS)' : ''}`;
         $('enemyStats').textContent = `${s.enemy.kind} - HP ${s.enemy.hp}`;
     }
-    $('message').textContent = s.message;
+    $('message').textContent = dead ? s.message + ' (You are dead.)' : s.message;
 }
 
 // ------------------------------------------------------------ actions
@@ -43,12 +77,17 @@ async function send(event, data) {
 document.querySelectorAll('[data-dir]').forEach((b) =>
     b.addEventListener('click', () => send('move', { dir: b.dataset.dir })));
 $('swingBtn').addEventListener('click', () => send('swing'));
+$('runBtn').addEventListener('click', () => send('run'));
+$('interactBtn').addEventListener('click', () => send('interact'));
 
 // keyboard: arrows / WASD (space = swing)
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
 document.addEventListener('keydown', (e) => {
     if (e.key === ' ') { e.preventDefault(); send('swing'); }
-    else if (KEYS[e.key]) { e.preventDefault(); send('move', { dir: KEYS[e.key] }); }
+    else if (KEYS[e.key] || KEYS[e.key.toLowerCase()]) {
+        e.preventDefault();
+        send('move', { dir: KEYS[e.key] || KEYS[e.key.toLowerCase()] });
+    }
 });
 
 $('leaveBtn').addEventListener('click', () => {

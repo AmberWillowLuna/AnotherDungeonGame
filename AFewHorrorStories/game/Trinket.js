@@ -1,4 +1,5 @@
 const defs = require('./defs');
+const { describeBonuses } = require('./labels');
 
 class Trinket {
     constructor(defId) {
@@ -14,6 +15,9 @@ class Trinket {
     // so these only need to do extra things, if you ever want any.
     wear(player) { }
     unwear(player) { }
+
+    describe() { return describeBonuses(this.bonus); }          // ['+2 power', ...]
+    label() { const d = this.describe(); return d.length ? `${this.name} (${d.join(', ')})` : this.name; }
 
     toClient() { return { name: this.name, type: this.type }; }
 }

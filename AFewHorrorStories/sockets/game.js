@@ -13,7 +13,7 @@ module.exports = function registerGame(io, socket) {
     const act = (fn) => async (data) => {
         const game = state.gameOf(me());
         if (!game) return fail('No running game');
-        const res = fn(game, data);
+        const res = fn(game, data || {});
         if (res.error) return fail(res.error);
         push(game);
         return { ok: true };
@@ -24,6 +24,10 @@ module.exports = function registerGame(io, socket) {
         return game ? { ok: true, state: game.viewFor(me()) } : fail('No running game');
     }, { auth: true });
 
-    handle(socket, 'move', act((game, { dir }) => game.move(me(), dir)), { auth: true });
+    handle(socket, 'move', act((game, d) => game.move(me(), d.dir)), { auth: true });
     handle(socket, 'swing', act((game) => game.swing(me())), { auth: true });
+    handle(socket, 'run', act((game) => game.run(me())), { auth: true });
+    handle(socket, 'interact', act((game) => game.interact(me())), { auth: true });
+    handle(socket, 'wear', act((game, d) => game.wear(me(), d.index)), { auth: true });
+    handle(socket, 'unwear', act((game, d) => game.unwear(me(), d.slot)), { auth: true });
 };

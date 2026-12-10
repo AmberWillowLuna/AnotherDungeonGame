@@ -1,63 +1,95 @@
 const Weapon = require('./Weapon');
+const rules = require('./rules');
+const { describeBonuses } = require('./labels');
 
-const TRINKET_SLOTS = 3;
+const SLOTS = ['head', 'neck', 'finger'];   // one trinket of each type
 
 class Player {
     constructor(key, name) {
-        this.key = key;          // login key (same as in lobbies.js)
+        this.key = key;                 // login key (same as in lobbies.js)
         this.name = name;
-        this.baseMaxHp = 8;
+        this.baseMaxHp = rules.START_HP;
         this.hp = this.baseMaxHp;
         this.gold = 0;
-        this.braveness = 0; //stat that will level up when u kill enemies
-        //makes harder enemies spawn
+        this.baseBravery = 0;
 
-        this.trinkets = new Array(TRINKET_SLOTS).fill(null);  // worn trinkets (3 slots)
-        this.head = null;
-        this.neck = null;
-        this.finger = null;
-        this.weapon = null;
-        this.inventory = [];     // the "additional element in eq": anything not worn
+        this.worn = { head: null, neck: null, finger: null };   // Trinket or null
+        this.elementals = [];            // always on, can't be taken off
+        this.weapon = new Weapon(rules.START_WEAPON);           // or null (bare hands)
+        this.inventory = [];             // everything not worn
 
-        this.x = 0;
-        this.y = 0;
+        this.x = 0; this.y = 0;
+        this.prev = null;                // where you came from {x, y} - for running away
+        this.flags = { lootRolled: false, bossKilled: false };  // "first time" rewards
     }
 
-    // base value + everything worn. stat('maxHp'), stat('power')
-    stat(name) {
-        let total = name === 'maxHp' ? this.baseMaxHp : 0;
-        for (const t of this.trinkets) if (t && t.bonus[name]) total += t.bonus[name];
+    // ---- stats: base + everything worn + elementals
+    get allTrinkets() { return [...Object.values(this.worn).filter(Boolean), ...this.elementals]; }
+    bonus(name) {                                   // numbers add up: bonus('bonus_power')
+        let total = 0;
+        for (const t of this.allTrinkets) if (typeof t.bonus[name] === 'number') total += t.bonus[name];
         return total;
     }
-    get maxHp() { return this.stat('maxHp'); }
+    has(name) { return this.allTrinkets.some((t) => t.bonus[name]); }   // flags: has('death_door')
+
+    get maxHp() { return Math.max(1, this.baseMaxHp + this.bonus('bonus_max_hp') - this.bonus('bonus_max_hp_negate')); }
+    get bravery() { return this.baseBravery + this.bonus('bonus_bravery'); }   // decides which enemies appear
+    get battleBravery() { return this.bravery + this.bonus('battle_bravery'); }      // only used inside a fight
     get isDead() { return this.hp <= 0; }
 
-    // returns an error STRING or nothing (same style as lobbies.js)
-    wearTrinket(slot, trinket) {
-        if (!Number.isInteger(slot) || slot < 0 || slot >= TRINKET_SLOTS) return 'No such slot';
-        if (this.trinkets[slot]) return 'Slot is taken';
-        this.trinkets[slot] = trinket;
-        trinket.wear(this);
-    }
-    removeTrinket(slot) {
-        const t = this.trinkets[slot];
-        if (!t) return 'Slot is empty';
-        t.unwear(this);
-        this.trinkets[slot] = null;
-        this.hp = Math.min(this.hp, this.maxHp);
-        this.inventory.push(t);
+    // every active bonus added together, as readable text: ['+2 power', 'Draws do not hurt', ...]
+    bonusList() {
+        const total = {};
+        for (const t of this.allTrinkets) for (const [k, v] of Object.entries(t.bonus)) {
+            total[k] = typeof v === 'number' ? (total[k] || 0) + v : v;
+        }
+        return describeBonuses(total);
     }
 
+    owns(defId) { return [...this.allTrinkets, ...this.inventory].some((t) => t.defId === defId); }
+
+    // ---- equipment (these return an error STRING or nothing)
+    addElemental(trinket) {
+        if (trinket.type !== 'elemental') return 'Not an elemental';
+        if (this.owns(trinket.defId)) return 'Already have it';
+        this.elementals.push(trinket);
+    }
+    wear(index) {                                   // index in the inventory
+        const item = this.inventory[index];
+        if (!item || !SLOTS.includes(item.type)) return 'You cannot wear that';
+        const old = this.worn[item.type];
+        this.inventory.splice(index, 1);
+        this.worn[item.type] = item;
+        if (old) this.inventory.push(old);            // the old one goes back to the inventory
+        this.hp = Math.min(this.hp, this.maxHp);
+    }
+    unwear(slot) {
+        if (!SLOTS.includes(slot) || !this.worn[slot]) return 'Nothing there';
+        this.inventory.push(this.worn[slot]);
+        this.worn[slot] = null;
+        this.hp = Math.min(this.hp, this.maxHp);
+    }
+
+    // ---- health
     takeDamage(n) { this.hp = Math.max(0, this.hp - n); }
-    heal(n) { this.hp = Math.min(this.maxHp, this.hp + n); }
+    // at 0 HP: a chance to survive with 1 HP. Returns true if you did.
+    rollDeathDoor(rng = Math.random) {
+        const chance = this.has('death_door') ? rules.DEATH_DOOR_RING : rules.DEATH_DOOR_BASE;
+        if (this.hp <= 0 && rng() < chance) { this.hp = 1; return true; }
+        return false;
+    }
 
     // what the browsers get to see: names and numbers only
     toClient() {
+        const labels = (o) => Object.fromEntries(Object.entries(o).map(([k, t]) => [k, t ? t.label() : null]));
         return {
-            name: this.name, hp: this.hp, maxHp: this.maxHp, gold: this.gold, x: this.x, y: this.y,
-            weapon: this.weapon ? this.weapon.toClient() : null,
-            trinkets: this.trinkets.map((t) => (t ? t.name : null)),
-            inventory: this.inventory.map((i) => i.name),
+            name: this.name, hp: this.hp, maxHp: this.maxHp, gold: this.gold, bravery: this.bravery,
+            x: this.x, y: this.y,
+            weapon: this.weapon ? { ...this.weapon.toClient(), totalPower: this.weapon.power + this.bonus('bonus_power') } : null,
+            bonuses: this.bonusList(),
+            worn: labels(this.worn),
+            elementals: this.elementals.map((t) => t.label()),
+            inventory: this.inventory.map((t) => t.label()),
         };
     }
 }
