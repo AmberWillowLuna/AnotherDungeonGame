@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="box top">
+    <div>
+      <strong id="who"></strong> &middot; level <span id="level"></span> &middot; <span id="money"></span> gold
+    </div>
+    <button id="logoutBtn" class="secondary">Log out</button>
+  </div>
+  <div id="message" class="message"></div>
+
+  <div class="grid">
+    <div class="box"><h3>Items</h3><div id="items"></div></div>
+    <div class="box"><h3>My perks</h3><div id="perks"></div></div>
+    <div class="box"><h3>Shop - items</h3><div id="shopItems"></div></div>
+    <div class="box"><h3>Shop - perks</h3><div id="shopPerks"></div></div>
+  </div>
+
+  <div class="box" style="max-width: 900px; margin: 16px auto;">
+    <h3>Lobbies</h3>
+    <div id="lobbies"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="manage.js"></script>
+</body>
+</html>

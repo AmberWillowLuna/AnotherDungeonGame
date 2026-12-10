@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>My Game</h2>
+    <form id="authForm">
+      <input id="username" placeholder="Username" maxlength="16" autocomplete="username">
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+      <button type="submit">Log in</button>
+      <button type="button" id="registerBtn" class="secondary">Register</button>
+    </form>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="index.js"></script>
+</body>
+</html>

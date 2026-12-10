@@ -1,0 +1,14 @@
+{
+  "name": "takasan",
+  "money": 60,
+  "level": 1,
+  "items": {
+    "potion": 1,
+    "bomb": 1,
+    "rope": 1
+  },
+  "perks": [
+    "lucky"
+  ],
+  "activePerks": []
+}
