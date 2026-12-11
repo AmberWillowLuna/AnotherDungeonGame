@@ -12,6 +12,42 @@ function el(tag, text, className) {
     return e;
 }
 
+function renderShop(shop, me) {
+    $('shopBox').hidden = !shop;
+    if (!shop) return;
+    const box = $('shopList');
+    box.replaceChildren();
+
+    const line = (text, price, onBuy) => {
+        const row = el('div', text + ' ');
+        const b = el('button', `Buy (${price} gold)`, 'secondary');
+        b.disabled = me.gold < price;
+        b.addEventListener('click', onBuy);
+        row.append(b);
+        box.append(row);
+    };
+    shop.weapons.forEach((w, index) => {
+        if (!w) box.append(el('div', '(sold out)', 'muted'));
+        else line(`${w.name} (${w.type}, power ${w.power}, durability ${w.durability})`, w.price, () => send('buy', { kind: 'weapon', index }));
+    });
+    shop.goods.forEach((g, index) => {
+        if (!g) box.append(el('div', '(sold out)', 'muted'));
+        else line(g.label, g.price, () => send('buy', { kind: 'good', index }));
+    });
+    if (shop.smithing) {
+        const row = el('div', 'Smith: repairs half of your weapon\'s durability. ');
+        if (shop.smithing.cost === null) row.append(el('span', '(you have no weapon)', 'muted'));
+        else {
+            const b = el('button', `Repair weapon (${shop.smithing.cost} gold)`, 'secondary');
+            b.disabled = me.gold < shop.smithing.cost;
+            b.addEventListener('click', () => send('smith'));
+            row.append(b);
+        }
+        box.append(row);
+    }
+    box.append(el('div', `Restocks left: weapons ${shop.restock.weapons}, goods ${shop.restock.goods}`, 'muted'));
+}
+
 // `s` is what Game.viewFor() on the server returns: { me, grid, others, enemy, tile, enraged, message }
 function render(s) {
     // map: the server sends rows of characters; we only add the players on top
@@ -36,11 +72,13 @@ function render(s) {
     // inventory: every item gets a Wear button; worn things get a Take off button
     const inv = $('meInventory');
     inv.replaceChildren(el('div', me.inventory.length ? 'Inventory:' : 'Inventory: empty'));
-    me.inventory.forEach((name, index) => {
-        const row = el('div', name + ' ');
-        const b = el('button', 'Wear', 'secondary');
-        b.addEventListener('click', () => send('wear', { index }));
-        row.append(b);
+    me.inventory.forEach((item, index) => {
+        const row = el('div', item.label + ' ');
+        if (item.action) {    // Wear / Wield / Use
+            const b = el('button', item.verb, 'secondary');
+            b.addEventListener('click', () => send(item.action, { index }));
+            row.append(b);
+        }
         inv.append(row);
     });
     for (const slot of ['head', 'neck', 'finger']) {
@@ -52,6 +90,9 @@ function render(s) {
         inv.append(row);
     }
 
+    // shop (only when you stand in a merchant's room)
+    renderShop(s.shop, me);
+
     // fight or walk
     const fighting = !!s.enemy;
     const dead = me.hp <= 0;
@@ -59,6 +100,7 @@ function render(s) {
     $('moveBox').hidden = fighting || dead;
     $('tileInfo').textContent = 'You are in: ' + s.tile.name;
     $('interactBtn').hidden = !s.tile.canInteract;
+    $('interactBtn').textContent = s.tile.verb;
     if (fighting) {
         $('enemyName').textContent = `${s.enemy.icon} ${s.enemy.name}${s.enemy.boss ? ' (BOSS)' : ''}`;
         $('enemyStats').textContent = `${s.enemy.kind} - HP ${s.enemy.hp}`;

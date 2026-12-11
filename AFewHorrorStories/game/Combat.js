@@ -3,10 +3,11 @@ const rules = require('./rules');
 const d6 = (rng = Math.random) => 1 + Math.floor(rng() * 6);
 
 // What the player's roll adds up to: weapon + dice + all bonuses.
-function attackFor(player, enemy, roll) {
+function attackFor(player, enemy, roll, ctx = {}) {
     const weaponPower = player.weapon ? player.weapon.power : 0;
     return weaponPower + roll
         + player.bonus('bonus_power')
+        + (ctx.camped ? rules.CAMP_POWER_BONUS : 0)          // rested after making camp
         + player.bonus('bonus_against_' + enemy.kind);   // diadem, moon necklace, spellbook...
 }
 
@@ -25,7 +26,7 @@ function neededFor(player, enemy, ctx) {
 //   outcome: 'hit' (attack > needed) | 'draw' (equal) | 'miss'
 //   by default a draw hurts the player too - the Helmet changes that (done in Game.js)
 function resolve(player, enemy, ctx, rng = Math.random, roll = d6(rng)) {
-    const attack = attackFor(player, enemy, roll);
+    const attack = attackFor(player, enemy, roll, ctx);
     const needed = neededFor(player, enemy, ctx);
     const outcome = attack > needed ? 'hit' : attack === needed ? 'draw' : 'miss';
     return { roll, attack, needed, outcome };

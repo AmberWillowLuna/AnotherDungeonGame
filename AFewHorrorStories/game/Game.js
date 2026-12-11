@@ -2,6 +2,10 @@ const GameMap = require('./GameMap');
 const Player = require('./Player');
 const Enemy = require('./Enemy');
 const Trinket = require('./Trinket');
+const Merchant = require('./Merchant');
+const Weapon = require('./Weapon');
+const Item = require('./Item');
+const itemDefs = require('./itemDefs');
 const defs = require('./defs');
 const rules = require('./rules');
 const rooms = require('./rooms');
@@ -25,6 +29,10 @@ class Game {
         this.enemies = new Map();      // "x,y" -> Enemy waiting on that tile (keeps its hp!)
         this.spawned = new Set();      // tiles that have had an enemy at least once
 
+        // every 'm' room is a merchant with their own stock
+        this.merchants = new Map();    // "x,y" -> Merchant
+        this.map.grid.forEach((row, y) => row.forEach((ch, x) => { if (ch === 'm') this.merchants.set(tk(x, y), new Merchant(rng)); }));
+
         // the 'b' rooms get a boss each (cat 5), two different ones
         const used = [];
         this.map.grid.forEach((row, y) => row.forEach((ch, x) => {
@@ -45,6 +53,7 @@ class Game {
 
     // ---------------------------------------------------------------- helpers
     get ctx() { return { enraged: this.enraged }; }
+    _fightCtx(enc) { return { enraged: this.enraged, camped: enc.boosted }; }   // + the camp bonus of THIS fight
 
     _player(key) {
         const p = this.players.get(key);
@@ -118,8 +127,79 @@ class Game {
             this.spawned.add(k);
             text = `A ${enemy.name} attacks!`;
         }
-        this.encounters.set(p.key, { enemy, k, shieldUsed: false });
+        this.encounters.set(p.key, { enemy, k, shieldUsed: false, boosted: p.campBoost });
+        p.campBoost = false;                        // the rest bonus lasts for ONE fight
         return { event: 'fight', text };
+    }
+
+    // ---------------------------------------------------------------- lost camps
+    // Walking into a camp for the first time searches it:
+    //   1) a worn weapon (nothing too strong) - or on your 2nd camp the elemental instead
+    //   2) independently: 33% 4 gold, 33% a food, 25% nothing, 9% a trinket
+    roomCamp(p) {
+        const k = tk(p.x, p.y);
+        if (p.lootedCamps.has(k)) return { event: 'camp', text: 'You already searched this camp. You can make camp here (Interact).' };
+        const nth = p.lootedCamps.size + 1;
+        p.lootedCamps.add(k);
+        const lines = ['You find a lost camp.'];
+
+        let gotElemental = false;
+        if (nth === 2 && defs.trinkets[rules.SECOND_CAMP_ELEMENTAL]) {
+            const t = new Trinket(rules.SECOND_CAMP_ELEMENTAL);
+            if (!p.addElemental(t)) { lines.push(`You find the ${t.name} among the left-behind things!`); gotElemental = true; }
+        }
+        if (!gotElemental) {
+            let ids = Object.keys(defs.weapons).filter((id) => defs.weapons[id].power <= rules.CAMP_MAX_WEAPON_POWER);
+            if (ids.length === 0) ids = Object.keys(defs.weapons);
+            const w = new Weapon(ids[Math.floor(this.rng() * ids.length)]);
+            w.durability = Math.max(1, Math.ceil(w.maxDurability * rules.CAMP_DURABILITY_FACTOR));
+            p.inventory.push(w);
+            lines.push(`You find a worn ${w.name} (durability ${w.durability}/${w.maxDurability}).`);
+        }
+
+        lines.push(this._campExtra(p));
+        return { event: 'camp', text: lines.filter(Boolean).join(' ') };
+    }
+
+    _campExtra(p) {
+        let r = this.rng();
+        let what = 'nothing';
+        for (const [name, chance] of rules.CAMP_EXTRA) { if (r < chance) { what = name; break; } r -= chance; }
+
+        if (what === 'gold') { p.gold += rules.CAMP_GOLD; return `+${rules.CAMP_GOLD} gold.`; }
+        if (what === 'food') {
+            const ids = itemDefs.CATEGORIES.food;
+            const item = new Item(ids[Math.floor(this.rng() * ids.length)]);
+            p.inventory.push(item);
+            return `You also find ${item.name}.`;
+        }
+        if (what === 'trinket') {
+            const ids = Object.keys(defs.trinkets).filter((id) => defs.trinkets[id].type !== 'elemental' && !p.owns(id));
+            if (ids.length) {
+                const id = ids[Math.floor(this.rng() * ids.length)];
+                p.inventory.push(new Trinket(id));
+                return `You also find a ${defs.trinkets[id].name}!`;
+            }
+        }
+        return '';
+    }
+
+    // Interact on a camp: burn 1 firewood and eat 1 food (the weakest one) -> full HP, +2 power in your next fight
+    makeCamp(p) {
+        if (p.campBoost) return { error: 'You are already rested' };
+        const firewood = p.inventory.findIndex((i) => i instanceof Item && i.kind === 'firewood');
+        if (firewood < 0) return { error: 'You need firewood to make camp' };
+        let food = -1;
+        p.inventory.forEach((i, idx) => {
+            if (i instanceof Item && i.kind === 'food' && (food < 0 || i.def.heal < p.inventory[food].def.heal)) food = idx;
+        });
+        if (food < 0) return { error: 'You need food to make camp' };
+
+        const eaten = p.inventory[food];
+        for (const idx of [firewood, food].sort((a, b) => b - a)) p.inventory.splice(idx, 1);   // remove the higher index first
+        p.hp = p.maxHp;
+        p.campBoost = true;
+        return { event: 'camp', text: `You burn firewood, eat ${eaten.name} and rest. HP restored, +${rules.CAMP_POWER_BONUS} power in your next fight.` };
     }
 
     // ---------------------------------------------------------------- fighting
@@ -130,7 +210,7 @@ class Game {
         if (!enc) return { error: 'Nothing to fight' };
         const enemy = enc.enemy;
 
-        const r = combat.resolve(p, enemy, this.ctx, this.rng);
+        const r = combat.resolve(p, enemy, this._fightCtx(enc), this.rng);
         const lines = [this._rollText(r)];
         if (r.outcome === 'hit') { enemy.hp -= 1; lines.push(`You hit the ${enemy.name}!`); }
         else this._lose(p, enc, r, lines);
@@ -151,7 +231,7 @@ class Game {
         if (!enc) return { error: 'Nothing to run from' };
         if (!p.prev) return { error: 'Nowhere to run' };
 
-        const r = combat.run(p, enc.enemy, this.ctx, this.rng);
+        const r = combat.run(p, enc.enemy, this._fightCtx(enc), this.rng);
         const lines = [this._rollText(r)];
         if (r.outcome !== 'hit') this._lose(p, enc, r, lines);   // you can still get hurt this round
         this._wearWeapon(p, lines);                                // running wears the weapon too
@@ -240,10 +320,47 @@ class Game {
         return out;
     }
 
-    wear(key, index) {
+    // ---- shop (you must stand in the merchant's room)
+    _merchantAt(key) {
         const { p, error } = this._player(key);
         if (error) return { error };
         if (this.encounters.has(key)) return { error: 'Not during a fight' };
+        const merchant = this.merchants.get(tk(p.x, p.y));
+        return merchant ? { p, merchant } : { error: 'There is no merchant here' };
+    }
+    buy(key, kind, index) {
+        const { p, merchant, error } = this._merchantAt(key);
+        if (error) return { error };
+        const res = merchant.buy(kind, index, p);
+        if (res.error) return res;
+        this.log.set(key, res.text);
+        return { ok: true };
+    }
+    smith(key) {
+        const { p, merchant, error } = this._merchantAt(key);
+        if (error) return { error };
+        const res = merchant.smith(p);
+        if (res.error) return res;
+        this.log.set(key, res.text);
+        return { ok: true };
+    }
+
+    // eat / drink something from the inventory (not during a fight)
+    use(key, index) {
+        const { p, error } = this._player(key);
+        if (error) return { error };
+        if (this.encounters.has(key)) return { error: 'Not during a fight' };
+        const res = p.useItem(index, this.rng);
+        if (res.error) return res;
+        this.log.set(key, `You use ${res.item.name} and heal ${res.amount} HP.`);
+        return { ok: true };
+    }
+
+    // wear a trinket or wield a weapon. In a fight ONLY weapons can be swapped (it is free - the enemy does not get a turn)
+    wear(key, index) {
+        const { p, error } = this._player(key);
+        if (error) return { error };
+        if (this.encounters.has(key) && !(p.inventory[index] instanceof Weapon)) return { error: 'In a fight you can only swap weapons' };
         const err = p.wear(index);
         return err ? { error: err } : { ok: true };
     }
@@ -266,7 +383,8 @@ class Game {
             grid: this.map.viewFor(this.visited.get(key)),
             others: [...this.players.values()].filter((o) => o.key !== key).map((o) => ({ name: o.name, x: o.x, y: o.y })),
             enemy: enc ? enc.enemy.toClient() : null,
-            tile: { char: ch, name: rooms[ch].name, canInteract: !enc && !!rooms[ch].onInteract },
+            shop: this.merchants.has(tk(p.x, p.y)) ? this.merchants.get(tk(p.x, p.y)).toClient(p) : null,
+            tile: { char: ch, name: rooms[ch].name, canInteract: !enc && !!rooms[ch].onInteract, verb: rooms[ch].verb || 'Interact' },
             enraged: this.enraged,
             message: this.log.get(key) || '',
         };

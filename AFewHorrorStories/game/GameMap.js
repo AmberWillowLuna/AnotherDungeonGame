@@ -4,7 +4,7 @@ class GameMap {
     constructor(rng = Math.random) {
         this.size = MAP_SIZE;
         this.grid = GameMap.generate(this.size, rng);   // grid[y][x] = one character
-        this.center = Math.floor(this.size / 2);
+        this.center = Math.floor(this.size / 2);   // where every player starts (always an empty room)
     }
 
     static generate(size, rng) {
@@ -21,13 +21,14 @@ class GameMap {
         const grid = [];
         for (let y = 0; y < size; y++) grid.push(rooms.slice(y * size, (y + 1) * size));
 
-        // the heart always sits in the middle: swap it with whatever is there
+        // the starting room (the middle) is always an empty room: swap it with a random empty one
         const c = Math.floor(size / 2);
-        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-            if (grid[y][x] === 'h' && !(x === c && y === c)) {
-                grid[y][x] = grid[c][c];
-                grid[c][c] = 'h';
-            }
+        if (grid[c][c] !== ' ') {
+            const empties = [];
+            for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (grid[y][x] === ' ') empties.push([x, y]);
+            const [ex, ey] = empties[Math.floor(rng() * empties.length)];
+            grid[ey][ex] = grid[c][c];
+            grid[c][c] = ' ';
         }
         return grid;
     }

@@ -10,6 +10,7 @@ class Trinket {
     get name() { return this.def.name; }
     get type() { return this.def.type; }
     get bonus() { return this.def.bonus; }
+    get verb() { return 'Wear'; }
 
     // The player recalculates its stats from the worn trinkets (see Player.stat),
     // so these only need to do extra things, if you ever want any.

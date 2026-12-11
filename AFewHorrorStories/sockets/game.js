@@ -28,6 +28,9 @@ module.exports = function registerGame(io, socket) {
     handle(socket, 'swing', act((game) => game.swing(me())), { auth: true });
     handle(socket, 'run', act((game) => game.run(me())), { auth: true });
     handle(socket, 'interact', act((game) => game.interact(me())), { auth: true });
+    handle(socket, 'buy', act((game, d) => game.buy(me(), d.kind, d.index)), { auth: true });
+    handle(socket, 'smith', act((game) => game.smith(me())), { auth: true });
+    handle(socket, 'use', act((game, d) => game.use(me(), d.index)), { auth: true });
     handle(socket, 'wear', act((game, d) => game.wear(me(), d.index)), { auth: true });
     handle(socket, 'unwear', act((game, d) => game.unwear(me(), d.slot)), { auth: true });
 };

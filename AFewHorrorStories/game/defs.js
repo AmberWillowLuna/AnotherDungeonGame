@@ -10,20 +10,20 @@ const WEAKNESS = {            // enemy kind -> weapon type it is weak to
 };
 
 const weapons = {
-    stick: { name: 'Stick', power: 2, type: 'blunt', maxDurability: 4, cost: 1 },
-    mace: { name: 'Mace', power: 4, type: 'blunt', maxDurability: 5, cost: 8 },
-    club: { name: 'Club', power: 8, type: 'blunt', maxDurability: 7, cost: 14 },
-    shield: { name: 'Shield', power: 12, type: 'blunt', maxDurability: 10, cost: 35},
+    stick: { name: 'Stick', power: 2, type: 'blunt', maxDurability: 6, cost: 1 },
+    mace: { name: 'Mace', power: 4, type: 'blunt', maxDurability: 10, cost: 8 },
+    club: { name: 'Club', power: 8, type: 'blunt', maxDurability: 12, cost: 14 },
+    shield: { name: 'Shield', power: 12, type: 'blunt', maxDurability: 18, cost: 35},
 
-    knife: { name: 'Knife', power: 3, type: 'slicing', maxDurability: 5, cost: 4 },
-    machete: { name: 'Machete', power: 5, type: 'slicing', maxDurability: 4, cost: 8 },
-    axe: { name: 'Axe', power: 7, type: 'slicing', maxDurability: 9, cost: 15 },
-    sword: { name: 'Sword', power: 13, type: 'slicing', maxDurability: 8, cost: 36 },
+    knife: { name: 'Knife', power: 3, type: 'slicing', maxDurability: 8, cost: 4 },
+    machete: { name: 'Machete', power: 5, type: 'slicing', maxDurability: 10, cost: 8 },
+    axe: { name: 'Axe', power: 7, type: 'slicing', maxDurability: 15, cost: 15 },
+    sword: { name: 'Sword', power: 13, type: 'slicing', maxDurability: 16, cost: 36 },
 
-    pickaxe: { name: 'Pickaxe', power: 3, type: 'piercing', maxDurability: 10, cost: 7},
-    spike: { name: 'Spike', power: 8, type: 'piercing', maxDurability: 2, cost: 11 },
-    javelin: {name: 'Javelin', power: 9, type: 'piercing', maxDurability: 6, cost: 14},
-    spear: { name: 'Spear', power: 14, type: 'piercing', maxDurability: 6, cost: 40 }
+    pickaxe: { name: 'Pickaxe', power: 3, type: 'piercing', maxDurability: 15, cost: 8},
+    spike: { name: 'Spike', power: 8, type: 'piercing', maxDurability: 4, cost: 11 },
+    javelin: {name: 'Javelin', power: 9, type: 'piercing', maxDurability: 10, cost: 14},
+    spear: { name: 'Spear', power: 14, type: 'piercing', maxDurability: 14, cost: 40 }
 
 };
 
@@ -78,6 +78,13 @@ const enemies = {
     lich: { name: 'Lich', icon: 'L', kind: 'slimey', power: 18, hp: 8, damage: 1, scare: 70, scareBonus: 10, weakBonus: 10, cat: 5,  brave_reward: 12 }, // his scare grows with each time he gets hit up to 120
     lucifer: { name: 'Lucifer', icon: 'u', kind: 'undead', power: 25, hp: 12, damage: 1, scare: 80, scareBonus: 5, weakBonus: 18, cat: 5,  brave_reward: 12 }, //weakBonus is 8+(hp-2)/2
 
+    //cat 6 enraged bosses
+    enraged_dungeon_master: { name: 'Enraged Dungeon Master', icon: 'M', kind: 'humanoid', power: 18, hp: 10, damage: 1, scare: 180, scareBonus: 30, weakBonus: 0, cat: 6, brave_reward: 16 },// LIFE STEAL ! //do you even have enough weapons?
+    enraged_ironskin_dragon: { name: 'Enraged Ironskin Dragon', icon: 'D', kind: 'shelly', power: 24, hp: 8, damage: 2, scare: 180, scareBonus: 20, weakBonus: 6, cat: 6, brave_reward: 16 }, //has 2 dmg
+    enraged_lich: { name: 'Enraged Lich', icon: 'L', kind: 'slimey', power: 24, hp: 8, damage: 1, scare: 200, scareBonus: 16, weakBonus: 6, cat: 6, brave_reward: 16 }, // his scare grows with each time he gets hit up to 120
+    enraged_lucifer: { name: 'Enraged Lucifer', icon: 'u', kind: 'undead', power: 27, hp: 9, damage: 1, scare: 200, scareBonus: 13, weakBonus: 10, cat: 6, brave_reward: 16 }, //weakBonus is 8+(hp-2)/2
+
+
 };
 
 // bonus = added to the player's stats while worn
@@ -121,7 +128,7 @@ const trinkets = {
 
     // Book of spells - can be found in the second lost camp you find
     spellbook: {
-        name: 'Spellbook', type: 'elemental', bonus: {bonus_against_shelly: 2, bonus_against_humanoid: 2} 
+        name: 'Spellbook', type: 'elemental', bonus: {bonus_against_slimey: 2, bonus_against_humanoid: 2} 
     }
 
 
