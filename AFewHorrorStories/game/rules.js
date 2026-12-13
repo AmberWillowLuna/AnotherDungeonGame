@@ -7,9 +7,9 @@ module.exports = {
     // run away: roll d6 (+ bonus_escape); above this number = you get away
     ESCAPE_ABOVE: 2,
 
-    // stepping on an 'e' room that was already cleared
-    EMPTY_ROOM_ENCOUNTER_CHANCE: 1 / 2,   // chance a NEW enemy shows up
-    STEALTH_PASS_CHANCE: 5 / 6,           // chance to slip through with stealth_pass (Magiluminessence)
+    // stepping on an 'e' room that was already cleared: the chance a NEW enemy shows up
+    EMPTY_ROOM_ENCOUNTER_CHANCE: 1 / 4,
+    EMPTY_ROOM_ENCOUNTER_CHANCE_STEALTH: 1 / 6,   // with stealth_pass (Magiluminessence)
 
     // loot: cat + 1d4 gold, otherwise a trinket
     GOLD_DROP_CHANCE: 0.85,
@@ -38,10 +38,30 @@ module.exports = {
     CAMP_DURABILITY_FACTOR: 1 / 2,        // camp weapons come worn: this part of the starting durability (rounded up)
     SECOND_CAMP_ELEMENTAL: 'spellbook',   // the 2nd camp a player finds gives this instead of a weapon
     CAMP_GOLD: 4,
-    // the extra roll, independent of the weapon. chances: 33% gold, 33% food, 25% nothing, the rest (9%) a trinket
-    CAMP_EXTRA: [['gold', 0.33], ['food', 0.33], ['nothing', 0.25], ['trinket', 0.09]],
+    // the extra roll, independent of the weapon. WEIGHTS: gold 33, food 33, nothing 25, trinket 9 (= the rest)
+    CAMP_EXTRA: [['gold', 33], ['food', 33], ['nothing', 25], ['trinket', 9]],
     // making camp (Interact on a camp, costs 1 firewood + 1 food): heals fully and gives this much power in your next fight
     CAMP_POWER_BONUS: 2,
+
+    // weird ponds
+    POND_REROLL_HP: 2,                    // rerolling a trinket costs this much HP (you need MORE than this)
+    POND_BOOST_HP: 1,                     // boosting your weapon
+    POND_BOOST_POWER: 1,                  // +power for ONE battle, the weapon loses 1 durability AND 1 max durability
+
+    // chambers (pits)
+    CHAMBER_GOLD_COST: 4,
+    // dropping gold: the WEIGHT of each effect. The chance of an effect = its weight / all weights added up.
+    // (these add up to 100, so they read as percents - but any numbers work)
+    CHAMBER_GOLD_TABLE: [
+        { effect: 'trinket', weight: 5 },
+        { effect: 'heal', weight: 15, amount: 3 },
+        { effect: 'heal', weight: 15, amount: 4 },
+        { effect: 'damage', weight: 25, amount: 2 },
+        { effect: 'bravery', weight: 20, amount: 2 },
+        { effect: 'nothing', weight: 20 },
+    ],
+    CHAMBER_TRINKET_BRAVERY: 10,          // dropping a trinket: full heal / +10 bravery / +power next fight, equal chance
+    CHAMBER_TRINKET_POWER: 2,
 
     // after the heart of the dungeon is activated
     ENRAGED_POWER_BONUS: 1,

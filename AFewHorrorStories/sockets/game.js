@@ -31,6 +31,11 @@ module.exports = function registerGame(io, socket) {
     handle(socket, 'buy', act((game, d) => game.buy(me(), d.kind, d.index)), { auth: true });
     handle(socket, 'smith', act((game) => game.smith(me())), { auth: true });
     handle(socket, 'use', act((game, d) => game.use(me(), d.index)), { auth: true });
+    handle(socket, 'pondReroll', act((game, d) => game.pondReroll(me(), d.source, d.ref)), { auth: true });
+    handle(socket, 'pondBoost', act((game) => game.pondBoost(me())), { auth: true });
+    handle(socket, 'chamberTrinket', act((game, d) => game.chamberTrinket(me(), d.source, d.ref)), { auth: true });
+    handle(socket, 'chamberGold', act((game) => game.chamberGold(me())), { auth: true });
     handle(socket, 'wear', act((game, d) => game.wear(me(), d.index)), { auth: true });
+    handle(socket, 'unwield', act((game) => game.unwield(me())), { auth: true });
     handle(socket, 'unwear', act((game, d) => game.unwear(me(), d.slot)), { auth: true });
 };

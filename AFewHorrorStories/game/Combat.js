@@ -8,6 +8,8 @@ function attackFor(player, enemy, roll, ctx = {}) {
     return weaponPower + roll
         + player.bonus('bonus_power')
         + (ctx.camped ? rules.CAMP_POWER_BONUS : 0)          // rested after making camp
+        + (ctx.extraPower || 0)                              // chamber: +power for this fight
+        + (ctx.weaponBoost || 0)                             // weird pond: boosted weapon
         + player.bonus('bonus_against_' + enemy.kind);   // diadem, moon necklace, spellbook...
 }
 

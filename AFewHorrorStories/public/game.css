@@ -1,0 +1,332 @@
+/* Game page. The layout from the sketch:
+     map        | stats
+                | room (picture, text, options)
+     inventory  | equipment                                   */
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas: "map side" "inv equip";
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+    .layout .box {
+        margin-bottom: 0;
+    }
+
+.area-map {
+    grid-area: map;
+}
+
+.area-side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.area-inv {
+    grid-area: inv;
+}
+
+.area-equip {
+    grid-area: equip;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* phone / narrow window: one column */
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "map" "side" "equip" "inv";
+    }
+}
+
+/* ---------------------------------------------------------------- map */
+.mapgrid {
+    --tile: clamp(22px, 4.4vw, 44px); /* change 44px to make the map bigger / smaller */
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 15), var(--tile));
+    gap: 1px;
+    background: #111;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: auto;
+}
+
+.tile {
+    position: relative;
+    width: var(--tile);
+    aspect-ratio: 275 / 235;
+    background: #2b2b2b;
+    overflow: hidden;
+}
+
+    .tile img, .tile .fallback {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    /* every room is forced to the same shape */
+    .tile.fog {
+        background: #1a1a1a;
+    }
+
+    .tile.me {
+        outline: 3px solid #ffc107;
+        outline-offset: -3px;
+        z-index: 1;
+    }
+
+    .tile .badge {
+        position: absolute;
+        right: 1px;
+        bottom: 1px;
+        font: bold 11px/1 Arial, sans-serif;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.75);
+        padding: 1px 3px;
+        border-radius: 3px;
+    }
+
+.mapfoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.dpad {
+    text-align: center;
+}
+
+    .dpad button {
+        width: 36px;
+        padding: 6px 0;
+        margin: 1px;
+    }
+
+.legend {
+    font-size: 12px;
+    flex: 1;
+    min-width: 160px;
+}
+
+/* ---------------------------------------------------------------- stats */
+.bar {
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 4px 0 8px;
+}
+
+#hpFill {
+    height: 100%;
+    width: 100%;
+    background: #d9534f;
+    transition: width 0.2s;
+}
+
+.warn {
+    color: #b00020;
+    font-weight: bold;
+    margin-top: 6px;
+}
+
+/* ---------------------------------------------------------------- room */
+/* every room picture is shown at the same size, whatever the file is */
+.roomimg {
+    width: 275px;
+    max-width: 100%;
+    aspect-ratio: 275 / 235;
+    margin: 0 auto 10px;
+    background: #222;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+    .roomimg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+.note {
+    min-height: 20px;
+    margin-bottom: 8px;
+}
+
+h4 {
+    margin: 12px 0 6px;
+}
+
+.enemycard {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+    .enemycard .icon.monster {
+        width: 110px;
+        height: 110px;
+    }
+/* monsters are only scaled to fit */
+.powerbadge {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+    .powerbadge span {
+        font-size: 26px;
+        font-weight: bold;
+        color: #b00020;
+    }
+
+.enemydetails {
+    font-size: 12px;
+    color: #444;
+    margin-bottom: 8px;
+}
+
+    .enemydetails div {
+        margin-bottom: 2px;
+    }
+
+.shoprow, .choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+
+    .shoprow span, .choice span {
+        flex: 1;
+        font-size: 13px;
+    }
+
+/* ---------------------------------------------------------------- pictures */
+/* items, trinkets and monsters are only scaled to fit a box (nothing is cropped) */
+.icon {
+    object-fit: contain;
+    flex: none;
+}
+
+    .icon.sm {
+        width: 32px;
+        height: 32px;
+    }
+
+    .icon.md {
+        width: 48px;
+        height: 48px;
+    }
+
+    .icon.lg {
+        width: 64px;
+        height: 64px;
+    }
+
+    .icon.monster {
+        width: 140px;
+        height: 140px;
+    }
+
+.fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ddd;
+    color: #555;
+    font-size: 12px;
+    border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- inventory + equipment */
+.items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+}
+
+.item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 13px;
+}
+
+    .item > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .item button {
+        margin-top: 4px;
+    }
+
+.weapon {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.slot {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 12px;
+}
+
+    .slot .slotname {
+        color: #888;
+        text-transform: uppercase;
+        font-size: 10px;
+    }
+
+    .slot .icon {
+        margin: 4px auto;
+        display: block;
+    }
+
+    .slot button {
+        margin-top: 4px;
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+
+.elementals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.bonuses {
+    font-size: 13px;
+    color: #333;
+}

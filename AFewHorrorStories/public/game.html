@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="game.css">
 </head>
 <body>
     <div class="box top">
@@ -12,42 +13,80 @@
         <button id="leaveBtn" class="secondary">Leave game</button>
     </div>
 
-    <div class="game">
-        <div class="box">
-            <pre id="map" class="map"></pre>
-            <div class="muted">@ = you, &amp; = other players, ? = unexplored</div>
-        </div>
+    <!-- the layout: map | stats + room  /  inventory | equipment   (see game.css: .layout) -->
+    <div class="layout">
 
-        <div class="box">
-            <h3 id="meName"></h3>
-            <div id="meStats"></div>
-            <div id="meWeapon"></div>
-            <div id="meBonuses"></div>
-            <div id="meWorn"></div>
-            <div id="meElementals"></div>
-            <div id="meInventory"></div>
-            <hr>
-            <div id="tileInfo"></div>
-            <div id="enemyBox" hidden>
-                <h3 id="enemyName"></h3>
-                <div id="enemyStats"></div>
-                <button id="swingBtn">Swing</button>
-                <button id="runBtn" class="secondary">Run away</button>
+        <section class="box area-map">
+            <div id="mapgrid" class="mapgrid"></div>
+            <div class="mapfoot">
+                <div id="moveBox" class="dpad">
+                    <button data-dir="up">&uarr;</button>
+                    <div>
+                        <button data-dir="left">&larr;</button>
+                        <button data-dir="down">&darr;</button>
+                        <button data-dir="right">&rarr;</button>
+                    </div>
+                </div>
+                <div class="muted legend">Yellow frame = you, &amp; = other players. Arrow keys / WASD move, Space swings.</div>
             </div>
-            <div id="shopBox" hidden>
-                <h3>Merchant</h3>
-                <div id="shopList"></div>
-            </div>
-            <div id="moveBox">
-                <button data-dir="up">&uarr;</button><br>
-                <button data-dir="left">&larr;</button>
-                <button data-dir="down">&darr;</button>
-                <button data-dir="right">&rarr;</button><br>
+        </section>
+
+        <aside class="area-side">
+            <section class="box">
+                <h3 id="meName"></h3>
+                <div>HP <span id="hpText"></span></div>
+                <div class="bar"><div id="hpFill"></div></div>
+                <div id="meStats"></div>
+                <div id="enragedNote" class="warn" hidden>The dungeon is enraged!</div>
+            </section>
+
+            <section class="box">
+                <div class="roomimg"><img id="roomImg" alt=""></div>
+                <h3 id="roomName"></h3>
+                <div id="message" class="note"></div>
+
+                <div id="fightBox" hidden>
+                    <div class="enemycard">
+                        <div id="enemyPic"></div>
+                        <div>
+                            <strong id="enemyName"></strong>
+                            <div id="enemyStats"></div>
+                            <div class="powerbadge">Power <span id="enemyPower"></span></div>
+                        </div>
+                    </div>
+                    <div id="enemyDetails" class="enemydetails"></div>
+                    <button id="swingBtn">Swing</button>
+                    <button id="runBtn" class="secondary">Run away</button>
+                </div>
+
+                <div id="shopBox" hidden>
+                    <h4>Merchant</h4>
+                    <div id="shopList"></div>
+                </div>
+
+                <div id="roomBox" hidden>
+                    <h4 id="roomTitle"></h4>
+                    <div id="roomList"></div>
+                </div>
+
                 <button id="interactBtn" hidden>Interact</button>
-            </div>
-            <div id="message" class="note"></div>
-            <div id="error" class="message"></div>
-        </div>
+                <div id="error" class="message"></div>
+            </section>
+        </aside>
+
+        <section class="box area-inv">
+            <h3>Inventory</h3>
+            <div id="inventory" class="items"></div>
+        </section>
+
+        <section class="box area-equip">
+            <h3>Equipment</h3>
+            <div id="meWeapon"></div>
+            <div id="meWorn" class="slots"></div>
+            <div id="meElementals" class="elementals"></div>
+            <div id="meBonuses" class="bonuses"></div>
+        </section>
+
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
