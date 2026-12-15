@@ -9,7 +9,7 @@ const itemDefs = require('./itemDefs');
 const defs = require('./defs');
 const rules = require('./rules');
 const rooms = require('./Rooms');
-const combat = require('./combat');
+const combat = require('./Combat');
 const { enemyInfo } = require('./enemyInfo');
 const goals = require('./goals');
 
