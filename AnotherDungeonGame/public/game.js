@@ -50,11 +50,19 @@ function render(s) {
 function renderMap(s) {
     const map = $('mapgrid');
     map.style.setProperty('--cols', s.grid[0].length);
+    const occupied = new Set(s.occupied);
     const tiles = [];
     s.grid.forEach((row, y) => [...row].forEach((ch, x) => {
         const tile = el('div', undefined, 'tile');
         if (ch === '?') tile.classList.add('fog');
         else tile.append(icon(s.tileImg[x + ',' + y], ch, 'sm'));
+
+        // an enemy is still waiting in this room: red frame + "!"
+        if (occupied.has(x + ',' + y)) {
+            tile.classList.add('occupied');
+            tile.append(el('span', '!', 'alert'));
+            tile.title = 'An enemy is waiting here';
+        }
 
         const here = s.others.filter((o) => o.x === x && o.y === y);
         if (here.length) { tile.append(el('span', '&', 'badge')); tile.title = here.map((o) => o.name).join(', '); }
@@ -84,7 +92,8 @@ function renderRoom(s) {
     img.onerror = () => { img.removeAttribute('src'); };
     if (s.roomImg) img.src = ASSETS + s.roomImg; else img.removeAttribute('src');
     img.alt = s.tile.name;
-    $('roomName').textContent = s.tile.name;
+    // an enemy room says whether somebody is waiting in it or it is cleared (a cleared one may still get a NEW enemy when you walk in)
+    $('roomName').textContent = s.tile.name + (s.tile.status ? ` (${s.tile.status === 'occupied' ? 'enemy waiting' : 'cleared'})` : '');
     $('message').textContent = dead ? s.message + ' (You are dead.)' : s.message;
 
     // walking

@@ -82,8 +82,31 @@
 
     .tile.me {
         outline: 3px solid #ffc107;
-        outline-offset: -3px;
+        outline-offset: -6px;
         z-index: 1;
+    }
+    /* inside the red frame, so you can see both */
+    .tile.occupied::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 3px solid #d32f2f;
+        pointer-events: none;
+    }
+    /* red frame: an enemy waits here */
+    .tile .alert {
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        width: 14px;
+        height: 14px;
+        line-height: 14px;
+        text-align: center;
+        font: bold 11px Arial, sans-serif;
+        color: #fff;
+        background: #d32f2f;
+        border-radius: 50%;
+        z-index: 2;
     }
 
     .tile .badge {
