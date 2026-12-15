@@ -1,7 +1,7 @@
 // What the page shows about the enemy you are fighting, worked out for THIS player (their weapon, bravery, ...).
 // `power` is the number you have to beat: the "ultimate summary". It always comes from combat.neededFor(),
 // so the page can never disagree with the real fight. The rest only explains where the number comes from.
-const combat = require('./combat');
+const combat = require('./Combat');
 const rules = require('./rules');
 
 function enemyInfo(player, enemy, ctx) {
