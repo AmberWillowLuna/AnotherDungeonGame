@@ -1,4 +1,6 @@
 const state = require('../state');
+const lobbies = require('../lobbies');
+const storage = require('../storage');
 const { handle, fail } = require('./handle');
 
 module.exports = function registerGame(io, socket) {
@@ -22,6 +24,22 @@ module.exports = function registerGame(io, socket) {
     handle(socket, 'getState', async () => {
         const game = state.gameOf(me());
         return game ? { ok: true, state: game.viewFor(me()) } : fail('No running game');
+    }, { auth: true });
+
+    // Win & exit: every goal is done -> save the 100% clear in the profile, leave the game
+    handle(socket, 'win', async () => {
+        const game = state.gameOf(me());
+        if (!game) return fail('No running game');
+        const res = game.win(me());
+        if (res.error) return fail(res.error);
+        await storage.updateProfile(me(), (profile) => {
+            profile.clears = (profile.clears || 0) + 1;
+            profile.lastClear = new Date().toISOString();
+        });
+        lobbies.leave(me());
+        io.to('players').emit('lobbies', lobbies.list());   // the lobby list changes for everybody
+        push(game);                                          // the others no longer see you on the map
+        return { ok: true };
     }, { auth: true });
 
     handle(socket, 'move', act((game, d) => game.move(me(), d.dir)), { auth: true });

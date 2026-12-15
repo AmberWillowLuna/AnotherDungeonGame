@@ -49,20 +49,21 @@ module.exports = {
     POND_BOOST_POWER: 1,                  // +power for ONE battle, the weapon loses 1 durability AND 1 max durability
 
     // chambers (pits)
-    CHAMBER_GOLD_COST: 4,
+    CHAMBER_GOLD_COST: 2,
     // dropping gold: the WEIGHT of each effect. The chance of an effect = its weight / all weights added up.
     // (these add up to 100, so they read as percents - but any numbers work)
     CHAMBER_GOLD_TABLE: [
-        { effect: 'trinket', weight: 5 },
-        { effect: 'heal', weight: 15, amount: 3 },
-        { effect: 'heal', weight: 15, amount: 4 },
+        { effect: 'trinket', weight: 8 },
+        { effect: 'heal', weight: 10, amount: 2 },
+        { effect: 'heal', weight: 20, amount: 3 },
+        { effect: 'heal', weight: 20, amount: 4 },
         { effect: 'damage', weight: 25, amount: 2 },
-        { effect: 'bravery', weight: 20, amount: 2 },
-        { effect: 'nothing', weight: 20 },
+        { effect: 'bravery', weight: 10, amount: 4 },
+        { effect: 'nothing', weight: 7 },
     ],
-    CHAMBER_TRINKET_BRAVERY: 10,          // dropping a trinket: full heal / +10 bravery / +power next fight, equal chance
+    CHAMBER_TRINKET_BRAVERY: 5,          // dropping a trinket: full heal / +10 bravery / +power next fight, equal chance
     CHAMBER_TRINKET_POWER: 2,
-
+    CHAMBER_TRINKET_GOLD: 5,
     // after the heart of the dungeon is activated
     ENRAGED_POWER_BONUS: 1,
     ENRAGED_CAT4_WEIGHT: 2,               // cat 4 is picked twice as often

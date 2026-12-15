@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Manage</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="box top">
-    <div>
-      <strong id="who"></strong>
+    <div class="box top">
+        <div>
+            <strong id="who"></strong>
+        </div>
+        <button id="logoutBtn" class="secondary">Log out</button>
     </div>
-    <button id="logoutBtn" class="secondary">Log out</button>
-  </div>
-  <div id="message" class="message"></div>
+    <div id="clearBanner" class="box" style="max-width: 900px; margin: 16px auto; background: #e8f5e9; border: 2px solid #2e7d32; color: #1b5e20; text-align: center; font-size: 18px;" hidden>
+        <strong>Congrats, you have 100% cleared the dungeon!</strong> <span id="clearCount"></span>
+    </div>
+    <div id="message" class="message"></div>
 
-  <div class="box" style="max-width: 900px; margin: 16px auto;">
-    <h3>Lobbies</h3>
-    <div id="lobbies"></div>
-  </div>
+    <div class="box" style="max-width: 900px; margin: 16px auto;">
+        <h3>Lobbies</h3>
+        <div id="lobbies"></div>
+    </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="manage.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="manage.js"></script>
 </body>
 </html>

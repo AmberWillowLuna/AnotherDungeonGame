@@ -37,6 +37,7 @@
                 <div>HP <span id="hpText"></span></div>
                 <div class="bar"><div id="hpFill"></div></div>
                 <div id="meStats"></div>
+                <div id="goalsLine"></div>
                 <div id="enragedNote" class="warn" hidden>The dungeon is enraged!</div>
             </section>
 
@@ -85,6 +86,16 @@
             <div id="meWorn" class="slots"></div>
             <div id="meElementals" class="elementals"></div>
             <div id="meBonuses" class="bonuses"></div>
+        </section>
+
+        <section class="box area-goals">
+            <h3>Dungeon goals <span id="goalsCount"></span></h3>
+            <div class="bar"><div id="goalsFill"></div></div>
+            <div id="goalsList" class="goals"></div>
+            <div id="winBox" class="winbox" hidden>
+                <strong>You completed every goal - the dungeon is yours!</strong>
+                <button id="winBtn">Win &amp; exit (100% clear)</button>
+            </div>
         </section>
 
     </div>

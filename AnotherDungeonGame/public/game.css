@@ -6,7 +6,7 @@
 .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-areas: "map side" "inv equip";
+    grid-template-areas: "map side" "inv equip" "goals goals";
     gap: 16px;
     max-width: 1100px;
     margin: 0 auto;
@@ -36,6 +36,10 @@
     grid-area: equip;
 }
 
+.area-goals {
+    grid-area: goals;
+}
+
 [hidden] {
     display: none !important;
 }
@@ -44,7 +48,7 @@
 @media (max-width: 900px) {
     .layout {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "map" "side" "equip" "inv";
+        grid-template-areas: "map" "side" "equip" "inv" "goals";
     }
 }
 
@@ -353,3 +357,79 @@ h4 {
     font-size: 13px;
     color: #333;
 }
+
+/* ---------------------------------------------------------------- goals */
+#goalsFill {
+    background: #2e7d32;
+    width: 0;
+}
+
+.goals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 4px 16px;
+    margin-top: 8px;
+}
+
+.goal {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+    padding: 2px 0;
+}
+
+    .goal .check {
+        width: 16px;
+        flex: none;
+        text-align: center;
+        color: #888;
+    }
+
+    .goal .what {
+        flex: 1;
+    }
+
+        .goal .what small {
+            display: block;
+            color: #888;
+            font-size: 11px;
+        }
+
+    .goal .prog {
+        color: #666;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .goal.done .check {
+        color: #2e7d32;
+        font-weight: bold;
+    }
+
+    .goal.done .what {
+        color: #2e7d32;
+        text-decoration: line-through;
+    }
+
+    .goal.blocked .what, .goal.blocked .prog {
+        color: #b00020;
+    }
+
+.winbox {
+    margin-top: 12px;
+    padding: 12px;
+    border: 2px solid #2e7d32;
+    border-radius: 8px;
+    background: #e8f5e9;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+    .winbox button {
+        background: #2e7d32;
+        color: #fff;
+        font-weight: bold;
+    }

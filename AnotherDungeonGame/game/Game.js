@@ -8,9 +8,10 @@ const Item = require('./Item');
 const itemDefs = require('./itemDefs');
 const defs = require('./defs');
 const rules = require('./rules');
-const rooms = require('./Rooms');
-const combat = require('./Combat');
+const rooms = require('./rooms');
+const combat = require('./combat');
 const { enemyInfo } = require('./enemyInfo');
+const goals = require('./goals');
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const tk = (x, y) => x + ',' + y;      // "tile key" for Maps and Sets
@@ -274,11 +275,12 @@ class Game {
         const held = p.getTrinket(source, ref);
         if (!held) return { error: 'Choose a trinket to drop into the pit' };
         p.removeTrinket(source, ref);
-        const which = Math.floor(this.rng() * 3);
         let text;
-        if (which === 0) { p.hp = p.maxHp; text = 'You are fully healed.'; }
-        else if (which === 1) { p.baseBravery += rules.CHAMBER_TRINKET_BRAVERY; text = `+${rules.CHAMBER_TRINKET_BRAVERY} bravery.`; }
-        else { p.nextFightPower += rules.CHAMBER_TRINKET_POWER; text = `+${rules.CHAMBER_TRINKET_POWER} power in your next fight.`; }
+        p.heal(5);
+        text = 'You are healed.';
+        p.baseBravery += rules.CHAMBER_TRINKET_BRAVERY; text += `+${rules.CHAMBER_TRINKET_BRAVERY} bravery.`; 
+        p.nextFightPower += rules.CHAMBER_TRINKET_POWER; text += `+${rules.CHAMBER_TRINKET_POWER} power in your next fight.`; 
+        p.gold += rules.CHAMBER_TRINKET_GOLD; text += `The powers surrounding you gives you ${rules.CHAMBER_TRINKET_GOLD} gold`;
         this.log.set(key, `You drop your ${held.name} into the pit. It echoes... ${text}`);
         return { ok: true };
     }
@@ -354,6 +356,7 @@ class Game {
 
     _kill(p, enc, lines) {
         const enemy = enc.enemy;
+        p.recordKill(enemy);                                                  // for the goals
         lines.push(`The ${enemy.name} dies.`);
         if (this.enemies.get(enc.k) === enemy) this.enemies.delete(enc.k);   // the tile stays an 'e' room, now cleared
         for (const [key, other] of this.encounters) {                        // anybody else fighting it is done too
@@ -470,6 +473,24 @@ class Game {
         const err = p.wear(index);
         return err ? { error: err } : { ok: true };
     }
+    // ---- goals: the goal meter. Complete every one to win the dungeon.
+    _goalsView(p) {
+        const { list, justDone } = goals.evaluate(p, this);
+        return { list, justDone, done: list.filter((x) => x.done).length, total: list.length, complete: list.every((x) => x.done) };
+    }
+    // "Win & exit": only when every goal is done. The player leaves the game (the caller saves the 100% clear).
+    win(key) {
+        const { p, error } = this._player(key);
+        if (error) return { error };
+        if (this.encounters.has(key)) return { error: 'Not during a fight' };
+        if (!this._goalsView(p).complete) return { error: 'You have not completed every goal yet' };
+        this.removePlayer(key);
+        return { ok: true };
+    }
+    removePlayer(key) {
+        this.players.delete(key); this.visited.delete(key); this.encounters.delete(key); this.log.delete(key);
+    }
+
     // take your weapon off (also possible in a fight - it is free, like swapping)
     unwield(key) {
         const { p, error } = this._player(key);
@@ -497,6 +518,7 @@ class Game {
             const [x, y] = k.split(',').map(Number);
             tileImg[k] = rooms[this.map.at(x, y)].img(this, x, y, p);
         }
+        const goalsView = this._goalsView(p);
         return {
             me: p.toClient(),
             grid: this.map.viewFor(this.visited.get(key)),
@@ -511,7 +533,8 @@ class Game {
             panel: ch === 'p' ? { type: 'pond', rerollHp: rules.POND_REROLL_HP, boostHp: rules.POND_BOOST_HP, boostPower: rules.POND_BOOST_POWER }
                 : ch === 'c' ? { type: 'chamber', goldCost: rules.CHAMBER_GOLD_COST } : null,
             enraged: this.enraged,
-            message: this.log.get(key) || '',
+            goals: { list: goalsView.list, done: goalsView.done, total: goalsView.total, complete: goalsView.complete },
+            message: (this.log.get(key) || '') + (goalsView.justDone.length ? ' * Goal complete: ' + goalsView.justDone.join(', ') + '!' : ''),
         };
     }
 }

@@ -35,6 +35,7 @@
     <Content Include="game\enemyInfo.js" />
     <Content Include="game\game.js" />
     <Content Include="game\gameMap.js" />
+    <Content Include="game\goals.js" />
     <Content Include="game\Item.js" />
     <Content Include="game\itemDefs.js" />
     <Content Include="game\labels.js" />

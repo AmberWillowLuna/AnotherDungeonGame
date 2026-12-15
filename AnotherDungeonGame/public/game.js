@@ -44,6 +44,7 @@ function render(s) {
     renderRoom(s);
     renderInventory(s.me);
     renderEquipment(s.me);
+    renderGoals(s.goals);
 }
 
 // MAP: every room you have seen is its picture, the rest is dark
@@ -70,6 +71,22 @@ function renderMap(s) {
         tiles.push(tile);
     }));
     map.replaceChildren(...tiles);
+}
+
+// GOALS (bottom): the goal meter. When every goal is done the Win button appears.
+function renderGoals(goals) {
+    $('goalsCount').textContent = `${goals.done} / ${goals.total}`;
+    $('goalsLine').textContent = `Goals ${goals.done} / ${goals.total}`;
+    $('goalsFill').style.width = Math.round((goals.done / goals.total) * 100) + '%';
+    $('goalsList').replaceChildren(...goals.list.map((g) => {
+        const row = el('div', undefined, 'goal' + (g.done ? ' done' : '') + (g.blocked ? ' blocked' : ''));
+        const what = el('span', g.text, 'what');
+        if (g.blocked) what.append(el('small', 'no longer possible in this run'));
+        else if (g.hint && !g.done) what.append(el('small', g.hint));
+        row.append(el('span', g.done ? '\u2713' : '\u25cb', 'check'), what, el('span', g.done ? 'done' : `${g.have} / ${g.need}`, 'prog'));
+        return row;
+    }));
+    $('winBox').hidden = !goals.complete;
 }
 
 // STATS (top right)
@@ -276,6 +293,10 @@ document.querySelectorAll('[data-dir]').forEach((b) =>
 $('swingBtn').addEventListener('click', () => send('swing'));
 $('runBtn').addEventListener('click', () => send('run'));
 $('interactBtn').addEventListener('click', () => send('interact'));
+$('winBtn').addEventListener('click', async () => {      // every goal done: leave the game as a winner
+    const res = await ask('win');
+    if (res.ok) location.href = '/manage.html'; else $('error').textContent = res.error;
+});
 
 // keyboard: arrows / WASD (space = swing)
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
