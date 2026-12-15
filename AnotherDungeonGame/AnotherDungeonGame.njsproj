@@ -161,6 +161,7 @@
     <Content Include="storage.js" />
     <Content Include="tools\add-img.js" />
     <Content Include="tools\check-img.js" />
+    <Content Include="tools\check-names.js" />
     <Content Include="tools\resize rooms.js" />
   </ItemGroup>
   <ItemGroup>
