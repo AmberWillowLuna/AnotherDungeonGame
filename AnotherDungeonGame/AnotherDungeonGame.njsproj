@@ -29,18 +29,18 @@
     <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="game\Combat.js" />
+    <Content Include="game\combat.js" />
     <Content Include="game\defs.js" />
-    <Content Include="game\Enemy.js" />
+    <Content Include="game\enemy.js" />
     <Content Include="game\enemyInfo.js" />
-    <Content Include="game\Game.js" />
-    <Content Include="game\GameMap.js" />
+    <Content Include="game\game.js" />
+    <Content Include="game\gameMap.js" />
     <Content Include="game\Item.js" />
     <Content Include="game\itemDefs.js" />
-    <Content Include="game\Labels.js" />
-    <Content Include="game\Merchant.js" />
+    <Content Include="game\labels.js" />
+    <Content Include="game\merchant.js" />
     <Content Include="game\Player.js" />
-    <Content Include="game\Rooms.js" />
+    <Content Include="game\rooms.js" />
     <Content Include="game\rules.js" />
     <Content Include="game\Trinket.js" />
     <Content Include="game\Weapon.js" />
