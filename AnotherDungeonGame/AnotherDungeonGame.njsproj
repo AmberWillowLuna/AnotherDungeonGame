@@ -39,11 +39,11 @@
     <Content Include="game\itemDefs.js" />
     <Content Include="game\labels.js" />
     <Content Include="game\merchant.js" />
-    <Content Include="game\Player.js" />
+    <Content Include="game\player.js" />
     <Content Include="game\rooms.js" />
     <Content Include="game\rules.js" />
-    <Content Include="game\Trinket.js" />
-    <Content Include="game\Weapon.js" />
+    <Content Include="game\trinket.js" />
+    <Content Include="game\weapon.js" />
     <Content Include="lobbies.js" />
     <Content Include="public\assets\items\axe.png" />
     <Content Include="public\assets\items\bread.png" />
