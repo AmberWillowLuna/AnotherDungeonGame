@@ -1,15 +1,15 @@
-const GameMap = require('./gameMap');
-const Player = require('./player');
-const Enemy = require('./enemy');
-const Trinket = require('./trinket');
-const Merchant = require('./merchant');
-const Weapon = require('./weapon');
-const Item = require('./item');
+const GameMap = require('./GameMap');
+const Player = require('./Player');
+const Enemy = require('./Enemy');
+const Trinket = require('./Trinket');
+const Merchant = require('./Merchant');
+const Weapon = require('./Weapon');
+const Item = require('./Item');
 const itemDefs = require('./itemDefs');
 const defs = require('./defs');
 const rules = require('./rules');
-const rooms = require('./rooms');
-const combat = require('./combat');
+const rooms = require('./Rooms');
+const combat = require('./Combat');
 const { enemyInfo } = require('./enemyInfo');
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
