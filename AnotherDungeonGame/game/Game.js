@@ -275,12 +275,11 @@ class Game {
         const held = p.getTrinket(source, ref);
         if (!held) return { error: 'Choose a trinket to drop into the pit' };
         p.removeTrinket(source, ref);
+        const which = Math.floor(this.rng() * 3);
         let text;
-        p.heal(5);
-        text = 'You are healed.';
-        p.baseBravery += rules.CHAMBER_TRINKET_BRAVERY; text += `+${rules.CHAMBER_TRINKET_BRAVERY} bravery.`; 
-        p.nextFightPower += rules.CHAMBER_TRINKET_POWER; text += `+${rules.CHAMBER_TRINKET_POWER} power in your next fight.`; 
-        p.gold += rules.CHAMBER_TRINKET_GOLD; text += `The powers surrounding you gives you ${rules.CHAMBER_TRINKET_GOLD} gold`;
+        if (which === 0) { p.hp = p.maxHp; text = 'You are fully healed.'; }
+        else if (which === 1) { p.baseBravery += rules.CHAMBER_TRINKET_BRAVERY; text = `+${rules.CHAMBER_TRINKET_BRAVERY} bravery.`; }
+        else { p.nextFightPower = rules.CHAMBER_TRINKET_POWER; text = `+${rules.CHAMBER_TRINKET_POWER} power in your next fight.`; }   // '=' not '+=': it never stacks
         this.log.set(key, `You drop your ${held.name} into the pit. It echoes... ${text}`);
         return { ok: true };
     }

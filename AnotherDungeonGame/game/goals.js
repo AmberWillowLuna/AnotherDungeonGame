@@ -70,10 +70,10 @@ const GOALS = [
         check: (p) => ({ have: elementalIds().filter((id) => p.elementals.some((t) => t.defId === id)).length, need: elementalIds().length })
     },
     {
-        id: 'allMonsters', text: () => 'Kill every kind of monster (bosses do not count)', hint: 'weak monsters stop appearing as your bravery grows',
+        id: 'allMonsters', text: () => 'Kill half of every kind of monster (bosses do not count)', hint: 'weak monsters stop appearing as your bravery grows',
         check: (p) => {
             const all = Object.keys(defs.enemies).filter((id) => defs.enemies[id].cat < 5);
-            return { have: all.filter((id) => (p.kills[id] || 0) > 0).length, need: all.length };
+            return { have: all.filter((id) => (p.kills[id] || 0) > 0).length, need: all.length/2 };
         }
     },
     { id: 'bravery', text: () => `Reach ${BRAVERY_GOAL} bravery`, check: (p) => ({ have: p.bravery, need: BRAVERY_GOAL }) },

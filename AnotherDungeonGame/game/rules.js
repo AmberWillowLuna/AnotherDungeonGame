@@ -26,10 +26,10 @@ module.exports = {
     DEFAULT_BRAVE_REWARD: { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 10, 6: 15 },
 
     // merchants
-    MERCHANT_SMITHING_CHANCE: 1 / 2,      // 3 weapons + smithing, otherwise 4 weapons
-    MERCHANT_WEAPON_RESTOCK: 3,           // how many times bought weapons get replaced
+    MERCHANT_SMITHING_CHANCE: 1 / 3,      // 3 weapons + smithing, otherwise 4 weapons
+    MERCHANT_WEAPON_RESTOCK: 1,           // how many times bought weapons get replaced
     MERCHANT_GOODS_SLOTS: 2,              // firewood / food / healing: 2 of the 3 groups
-    MERCHANT_GOODS_RESTOCK: 8,            // how many times bought goods get replaced
+    MERCHANT_GOODS_RESTOCK: 3,            // how many times bought goods get replaced
     SMITH_COST_DIVISOR: 3,                // smithing costs weapon cost / 3, rounded up
     SMITH_RESTORE: 1 / 2,                 // gives back this part of the weapon's starting durability (rounded up)
 
@@ -65,7 +65,7 @@ module.exports = {
     CHAMBER_TRINKET_POWER: 2,
     CHAMBER_TRINKET_GOLD: 5,
     // after the heart of the dungeon is activated
-    ENRAGED_POWER_BONUS: 1,
+    ENRAGED_POWER_BONUS: 5,
     ENRAGED_CAT4_WEIGHT: 2,               // cat 4 is picked twice as often
 
     // which enemy categories can appear at which bravery: [min, max]

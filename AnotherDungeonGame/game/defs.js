@@ -73,16 +73,16 @@ const enemies = {
     demon: { img: 'monsters/demon.png', name: 'Demon', icon: 'u', kind: 'undead', power: 20, hp: 4, damage: 1, scare: 90, scareBonus: 4, weakBonus: 9, cat: 4, brave_reward: 9 },
 
     // bosses: boss: true  (not picked for normal 'e' rooms) - big letters
-    dungeon_master: { img: 'monsters/dungeon_master.png', name: 'Dungeon Master', icon: 'M', kind: 'humanoid', power: 16, hp: 16, damage: 1, scare: 100, scareBonus: 18, weakBonus: 0, cat: 5, brave_reward: 12 },// LIFE STEAL ! //do you even have enough weapons?
+    dungeon_master: { img: 'monsters/dungeon_master.png', name: 'Dungeon Master', icon: 'M', kind: 'humanoid', power: 20, hp: 16, damage: 1, scare: 100, scareBonus: 18, weakBonus: 0, cat: 5, brave_reward: 12 },// LIFE STEAL ! //do you even have enough weapons?
     ironskin_dragon: { img: 'monsters/ironskin_dragon.png', name: 'Ironskin Dragon', icon: 'D', kind: 'shelly', power: 24, hp: 10, damage: 2, scare: 50, scareBonus: 10, weakBonus: 5, cat: 5, brave_reward: 12 }, //has 2 dmg
-    lich: { img: 'monsters/lich.png', name: 'Lich', icon: 'L', kind: 'slimey', power: 22, hp: 8, damage: 1, scare: 70, scareBonus: 10, weakBonus: 10, cat: 5, brave_reward: 12 }, // his scare grows with each time he gets hit up to 120
+    lich: { img: 'monsters/lich.png', name: 'Lich', icon: 'L', kind: 'slimey', power: 24, hp: 8, damage: 1, scare: 70, scareBonus: 10, weakBonus: 10, cat: 5, brave_reward: 12 }, // his scare grows with each time he gets hit up to 120
     lucifer: { img: 'monsters/lucifer.png', name: 'Lucifer', icon: 'u', kind: 'undead', power: 27, hp: 12, damage: 1, scare: 80, scareBonus: 5, weakBonus: 18, cat: 5, brave_reward: 12 }, //weakBonus is 8+(hp-2)/2
 
     //cat 6 enraged bosses
-    enraged_dungeon_master: { img: 'monsters/enraged_dungeon_master.png', name: 'Enraged Dungeon Master', icon: 'M', kind: 'humanoid', power: 20, hp: 10, damage: 1, scare: 220, scareBonus: 30, weakBonus: 0, cat: 6, brave_reward: 16 },// LIFE STEAL ! //do you even have enough weapons?
-    enraged_ironskin_dragon: { img: 'monsters/enraged_ironskin_dragon.png', name: 'Enraged Ironskin Dragon', icon: 'D', kind: 'shelly', power: 26, hp: 8, damage: 2, scare: 220, scareBonus: 20, weakBonus: 6, cat: 6, brave_reward: 16 }, //has 2 dmg
-    enraged_lich: { img: 'monsters/enraged_lich.png', name: 'Enraged Lich', icon: 'L', kind: 'slimey', power: 28, hp: 8, damage: 1, scare: 240, scareBonus: 16, weakBonus: 6, cat: 6, brave_reward: 16 }, // his scare grows with each time he gets hit up to 120
-    enraged_lucifer: { img: 'monsters/enraged_lucifer.png', name: 'Enraged Lucifer', icon: 'u', kind: 'undead', power: 30, hp: 9, damage: 1, scare: 240, scareBonus: 13, weakBonus: 10, cat: 6, brave_reward: 16 }, //weakBonus is 8+(hp-2)/2
+    enraged_dungeon_master: { img: 'monsters/enraged_dungeon_master.png', name: 'Enraged Dungeon Master', icon: 'M', kind: 'humanoid', power: 21, hp: 10, damage: 1, scare: 220, scareBonus: 30, weakBonus: 0, cat: 6, brave_reward: 16 },// LIFE STEAL ! //do you even have enough weapons?
+    enraged_ironskin_dragon: { img: 'monsters/enraged_ironskin_dragon.png', name: 'Enraged Ironskin Dragon', icon: 'D', kind: 'shelly', power: 25, hp: 8, damage: 2, scare: 220, scareBonus: 20, weakBonus: 6, cat: 6, brave_reward: 16 }, //has 2 dmg
+    enraged_lich: { img: 'monsters/enraged_lich.png', name: 'Enraged Lich', icon: 'L', kind: 'slimey', power: 25, hp: 8, damage: 1, scare: 240, scareBonus: 16, weakBonus: 6, cat: 6, brave_reward: 16 }, // his scare grows with each time he gets hit up to 120
+    enraged_lucifer: { img: 'monsters/enraged_lucifer.png', name: 'Enraged Lucifer', icon: 'u', kind: 'undead', power: 28, hp: 9, damage: 1, scare: 240, scareBonus: 13, weakBonus: 8, cat: 6, brave_reward: 16 }, //weakBonus is 8+(hp-2)/2
 
 
 };
