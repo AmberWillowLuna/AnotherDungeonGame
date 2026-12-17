@@ -1,6 +1,7 @@
 const lobbies = require('../lobbies');
 const storage = require('../storage');
 const state = require('../state');
+const presence = require('../presence');
 const { handle, fail } = require('./handle');
 
 module.exports = function registerLobby(io, socket) {
@@ -43,24 +44,19 @@ module.exports = function registerLobby(io, socket) {
         return { ok: true, lobby: lobby ? { id: lobby.id, started: lobby.started, players: lobby.players.map((p) => p.name) } : null };
     }, { auth: true });
 
-    // leave a running game (the game part should call this when the game is over)
+    // leave a running game (the "Leave game" button). The player disappears from the game for the others too.
     handle(socket, 'leaveGame', async () => {
-        lobbies.leave(me());
-        broadcast();
+        presence.leave(io, me());
         return { ok: true };
     }, { auth: true });
 
-    // Page closed / changed: leave a WAITING lobby. A started game is kept,
-    // because moving manage.html -> game.html also disconnects the old page.
+    // Browser closed / page changed: leave the lobby (and the running game) - after a short wait, see presence.js.
+    // A player with another tab still open stays.
     socket.on('disconnect', () => {
         const key = socket.data.username;
         if (!key) return;
         const otherTabs = io.sockets.adapter.rooms.get('user:' + key);
         if (otherTabs && otherTabs.size > 0) return;
-        const lobby = lobbies.lobbyOf(key);
-        if (lobby && !lobby.started) {
-            lobbies.leave(key);
-            broadcast();
-        }
+        presence.scheduleLeave(io, key);
     });
 };

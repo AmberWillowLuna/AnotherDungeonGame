@@ -46,6 +46,7 @@
     <Content Include="game\trinket.js" />
     <Content Include="game\weapon.js" />
     <Content Include="lobbies.js" />
+    <Content Include="presence.js" />
     <Content Include="public\assets\items\axe.png" />
     <Content Include="public\assets\items\bread.png" />
     <Content Include="public\assets\items\club.png" />
